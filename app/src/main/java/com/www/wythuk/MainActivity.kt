@@ -133,7 +133,6 @@ import com.www.wythuk.ui.screens.tunnels.picker.TunnelPickerScreen
 import com.www.wythuk.ui.screens.tunnels.settings.TunnelSettingsScreen
 import com.www.wythuk.ui.screens.tunnels.settings.config.ConfigScreen
 import com.www.wythuk.ui.screens.tunnels.settings.config.edit.ConfigEditScreen
-import com.www.wythuk.ui.screens.tunnels.settings.failover.FailoverScreen
 import com.www.wythuk.ui.screens.tunnels.settings.ipv6.IPv6Screen
 import com.www.wythuk.ui.screens.tunnels.splittunnel.SplitTunnelScreen
 import com.www.wythuk.ui.theme.AlertRed
@@ -703,15 +702,6 @@ class MainActivity : AppCompatActivity() {
                                                     entry<Route.TunnelPicker> { (val kind, val id)
                                                         ->
                                                         TunnelPickerScreen(kind, id)
-                                                    }
-                                                    entry<Route.Failover> { key ->
-                                                        val viewModel: TunnelViewModel =
-                                                            koinViewModel(
-                                                                parameters = {
-                                                                    parametersOf(key.id)
-                                                                },
-                                                            )
-                                                        FailoverScreen(viewModel)
                                                     }
                                                     entry<Route.TgProxy> { TgProxyScreen() }
                                                     entry<Route.Appearance> { AppearanceScreen() }
