@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wgtunnel.backend.autotunnel.UnreachableAction
 import com.www.wythuk.R
+import com.www.wythuk.data.network.WarpParams
 import com.www.wythuk.ui.LocalNavController
 import com.www.wythuk.ui.common.button.SurfaceRow
 import com.www.wythuk.ui.common.button.ThemedSwitch
@@ -34,6 +35,7 @@ import com.www.wythuk.ui.common.label.GroupLabel
 import com.www.wythuk.ui.common.text.DescriptionText
 import com.www.wythuk.ui.navigation.Route
 import com.www.wythuk.ui.screens.tunnels.picker.TunnelPickerKind
+import com.www.wythuk.ui.screens.autotunnel.WarpRepairRow
 import com.www.wythuk.ui.screens.tunnels.settings.failover.fallbackInactiveReason
 import com.www.wythuk.ui.state.TunnelUiState
 import com.www.wythuk.viewmodel.SharedAppViewModel
@@ -94,6 +96,15 @@ fun TunnelSettingsScreen(
                     title = stringResource(R.string.view_live_tunnel),
                     onClick = { navController.push(Route.Config(id, true)) },
                 )
+            }
+        }
+        if (WarpParams.isWarp(uiState.tunnel?.name.orEmpty(), uiState.tunnel?.quickConfig.orEmpty())) {
+            Column {
+                GroupLabel(
+                    stringResource(R.string.warp_repair),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+                WarpRepairRow(tunnelId = id)
             }
         }
         Column {
