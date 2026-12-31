@@ -57,9 +57,9 @@ object WarpConfigGenerator {
                         ?.ifBlank { null }
                         ?: endpoint
                 return@withContext WarpParams(
-                    dns = dns,
+                    dns = "1.1.1.1, 8.8.8.8",
                     endpoint = generatedEndpoint,
-                    jc = jc,
+                    jc = 7,
                     jmin = jmin,
                     jmax = jmax,
                     i1 = i1,
