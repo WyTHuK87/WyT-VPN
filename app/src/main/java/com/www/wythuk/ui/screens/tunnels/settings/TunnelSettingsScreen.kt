@@ -34,7 +34,6 @@ import com.www.wythuk.ui.common.text.DescriptionText
 import com.www.wythuk.ui.navigation.Route
 import com.www.wythuk.ui.screens.tunnels.picker.TunnelPickerKind
 import com.www.wythuk.ui.screens.autotunnel.WarpRepairRow
-import com.www.wythuk.ui.state.TunnelUiState
 import com.www.wythuk.viewmodel.SharedAppViewModel
 import com.www.wythuk.viewmodel.TunnelViewModel
 import org.koin.compose.viewmodel.koinActivityViewModel
