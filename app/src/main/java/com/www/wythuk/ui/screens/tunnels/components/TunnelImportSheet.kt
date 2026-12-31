@@ -3,9 +3,7 @@ package com.www.wythuk.ui.screens.tunnels.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.ContentPasteGo
-import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.QrCode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
@@ -21,9 +19,7 @@ fun TunnelImportSheet(
     onDismiss: () -> Unit,
     onFileClick: () -> Unit,
     onQrClick: () -> Unit,
-    onManualImportClick: () -> Unit,
     onClipboardClick: () -> Unit,
-    onUrlClick: () -> Unit,
     onWarpClick: () -> Unit,
 ) {
     val isTv = LocalIsAndroidTV.current
@@ -58,26 +54,6 @@ fun TunnelImportSheet(
                     onClick = {
                         onDismiss()
                         onClipboardClick()
-                    },
-                ),
-            )
-            add(
-                SheetOption(
-                    Icons.Outlined.Link,
-                    stringResource(R.string.add_from_url),
-                    onClick = {
-                        onDismiss()
-                        onUrlClick()
-                    },
-                ),
-            )
-            add(
-                SheetOption(
-                    Icons.Outlined.Create,
-                    stringResource(R.string.create_import),
-                    onClick = {
-                        onDismiss()
-                        onManualImportClick()
                     },
                 ),
             )
