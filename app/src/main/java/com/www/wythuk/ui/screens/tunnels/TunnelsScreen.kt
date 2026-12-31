@@ -27,14 +27,12 @@ import com.dokar.sonner.ToastType
 import com.www.wythuk.R
 import com.www.wythuk.domain.model.TunnelGroup
 import com.www.wythuk.ui.LocalIsAndroidTV
-import com.www.wythuk.ui.LocalNavController
 import com.www.wythuk.ui.common.dialog.InfoDialog
 import com.www.wythuk.ui.common.functions.rememberClipboardHelper
 import com.www.wythuk.ui.common.functions.rememberFileExportLauncherForResult
 import com.www.wythuk.ui.common.functions.rememberFileImportLauncherForResult
 import com.www.wythuk.ui.common.sheet.CustomBottomSheet
 import com.www.wythuk.ui.common.sheet.SheetOption
-import com.www.wythuk.ui.navigation.Route
 import com.www.wythuk.ui.screens.tunnels.components.GroupNameDialog
 import com.www.wythuk.ui.screens.tunnels.components.GroupSelectionSheet
 import com.www.wythuk.ui.screens.tunnels.components.SelectionActionsSheet
@@ -56,7 +54,6 @@ private val log = Logger.withTag("TunnelsScreen")
 
 @Composable
 fun TunnelsScreen(sharedViewModel: SharedAppViewModel = koinActivityViewModel()) {
-    val navController = LocalNavController.current
     val clipboard = rememberClipboardHelper()
     val context = LocalContext.current
     val isTv = LocalIsAndroidTV.current
