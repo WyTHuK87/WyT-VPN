@@ -14,7 +14,6 @@ import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wgtunnel.backend.autotunnel.UnreachableAction
 import com.www.wythuk.R
 import com.www.wythuk.data.network.WarpParams
 import com.www.wythuk.ui.LocalNavController
@@ -36,29 +34,11 @@ import com.www.wythuk.ui.common.text.DescriptionText
 import com.www.wythuk.ui.navigation.Route
 import com.www.wythuk.ui.screens.tunnels.picker.TunnelPickerKind
 import com.www.wythuk.ui.screens.autotunnel.WarpRepairRow
-import com.www.wythuk.ui.screens.tunnels.settings.failover.fallbackInactiveReason
 import com.www.wythuk.ui.state.TunnelUiState
 import com.www.wythuk.viewmodel.SharedAppViewModel
 import com.www.wythuk.viewmodel.TunnelViewModel
 import org.koin.compose.viewmodel.koinActivityViewModel
 import org.orbitmvi.orbit.compose.collectAsState
-
-@Composable
-private fun unreachableSummary(uiState: TunnelUiState): String {
-    val tunnel = uiState.tunnel ?: return ""
-    return when (tunnel.onUnreachable) {
-        UnreachableAction.KeepRetrying -> stringResource(R.string.unreachable_keep_retrying)
-        UnreachableAction.Stop -> stringResource(R.string.unreachable_stop)
-        UnreachableAction.FallBack -> {
-            val group = uiState.groups.firstOrNull { it.id == tunnel.fallbackGroupId }
-            val target =
-                if (group != null) stringResource(R.string.fallback_group, group.name)
-                else tunnel.resolveFallbacks(uiState.userTunnels).joinToString { it.name }
-            if (target.isEmpty()) stringResource(R.string.fallback_summary_none)
-            else stringResource(R.string.fallback_summary, target)
-        }
-    }
-}
 
 @Composable
 fun TunnelSettingsScreen(
@@ -190,18 +170,6 @@ fun TunnelSettingsScreen(
                     ThemedSwitch(checked = isDDNSTunnel, onClick = { viewModel.onDDNSTunnel(it) })
                 },
                 onClick = { viewModel.onDDNSTunnel(!isDDNSTunnel) },
-            )
-            SurfaceRow(
-                leading = {
-                    Icon(Icons.Outlined.SettingsBackupRestore, contentDescription = null)
-                },
-                title = stringResource(R.string.tunnel_fallback),
-                description = { DescriptionText(unreachableSummary(uiState)) },
-                inactiveReason =
-                    uiState.fallbackInactiveReason(sharedUiState.killSwitchEnabled)?.let {
-                        stringResource(it)
-                    },
-                onClick = { navController.push(Route.Failover(id)) },
             )
         }
     }
