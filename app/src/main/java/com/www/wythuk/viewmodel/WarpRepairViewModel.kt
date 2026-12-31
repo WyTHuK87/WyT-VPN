@@ -50,12 +50,12 @@ class WarpRepairViewModel(
 
     private var job: Job? = null
 
-    fun repair() {
+    fun repair(tunnelId: Int) {
         if (job?.isActive == true) return
         job =
             viewModelScope.launch {
                 try {
-                    search()
+                    search(tunnelId)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -70,10 +70,11 @@ class WarpRepairViewModel(
         _state.value = WarpRepairState.Idle
     }
 
-    private suspend fun search() {
-        val warp =
-            tunnelRepository.getAll().filter { WarpParams.isWarp(it.name, it.quickConfig) }
-        val tunnel = warp.firstOrNull { it.isPrimaryTunnel } ?: warp.firstOrNull()
+    private suspend fun search(tunnelId: Int) {
+        val tunnel =
+            tunnelRepository.getAll().firstOrNull {
+                it.id == tunnelId && WarpParams.isWarp(it.name, it.quickConfig)
+            }
         if (tunnel == null) {
             _state.value = WarpRepairState.NoTunnel
             return
