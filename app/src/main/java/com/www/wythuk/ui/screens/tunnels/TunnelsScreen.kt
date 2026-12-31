@@ -40,7 +40,6 @@ import com.www.wythuk.ui.screens.tunnels.components.GroupSelectionSheet
 import com.www.wythuk.ui.screens.tunnels.components.SelectionActionsSheet
 import com.www.wythuk.ui.screens.tunnels.components.TunnelImportSheet
 import com.www.wythuk.ui.screens.tunnels.components.TunnelList
-import com.www.wythuk.ui.screens.tunnels.components.UrlImportDialog
 import com.www.wythuk.ui.sideeffect.LocalSideEffect
 import com.www.wythuk.util.FileUtils
 import com.www.wythuk.util.StringValue
@@ -81,7 +80,6 @@ fun TunnelsScreen(sharedViewModel: SharedAppViewModel = koinActivityViewModel())
 
     var showImportSheet by rememberSaveable { mutableStateOf(false) }
     var showDeleteModal by rememberSaveable { mutableStateOf(false) }
-    var showUrlDialog by rememberSaveable { mutableStateOf(false) }
     var showWarpDialog by rememberSaveable { mutableStateOf(false) }
     var showMoveToGroup by rememberSaveable { mutableStateOf(false) }
     var showSelectionActions by rememberSaveable { mutableStateOf(false) }
@@ -227,8 +225,6 @@ fun TunnelsScreen(sharedViewModel: SharedAppViewModel = koinActivityViewModel())
                     if (result != null) sharedViewModel.importFromClipboard(result)
                 }
             },
-            onManualImportClick = { navController.push(Route.ConfigEdit(null)) },
-            onUrlClick = { showUrlDialog = true },
             onWarpClick = { showWarpDialog = true },
         )
     }
@@ -365,16 +361,6 @@ fun TunnelsScreen(sharedViewModel: SharedAppViewModel = koinActivityViewModel())
             title = stringResource(R.string.generate_warp),
             body = { Text(text = stringResource(R.string.warp_terms)) },
             confirmText = stringResource(R.string.yes),
-        )
-    }
-
-    if (showUrlDialog) {
-        UrlImportDialog(
-            onDismiss = { showUrlDialog = false },
-            onConfirm = { url ->
-                sharedViewModel.importFromUrl(url)
-                showUrlDialog = false
-            },
         )
     }
 
