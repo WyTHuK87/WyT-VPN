@@ -7,7 +7,6 @@ import com.www.wythuk.R
 import com.www.wythuk.data.AppDatabase
 import com.www.wythuk.data.DataStoreManager
 import com.www.wythuk.data.DatabaseCallback
-import com.www.wythuk.data.backup.DatabaseBackup
 import com.www.wythuk.data.migrations.MIGRATION_23_24
 import com.www.wythuk.data.migrations.MIGRATION_25_26
 import com.www.wythuk.data.migrations.MIGRATION_28_29
@@ -120,18 +119,6 @@ val databaseModule = module {
     }
     singleOf(::RoomTunnelRepository) bind TunnelRepository::class
     singleOf(::RoomTunnelGroupRepository) bind TunnelGroupRepository::class
-    single {
-        DatabaseBackup(
-            androidContext(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(named(Dispatcher.IO)),
-        )
-    }
     viewModelScope {
         scoped<InstalledPackageRepository> {
             InstalledAndroidPackageRepository(androidContext(), get(named(Dispatcher.IO)))
