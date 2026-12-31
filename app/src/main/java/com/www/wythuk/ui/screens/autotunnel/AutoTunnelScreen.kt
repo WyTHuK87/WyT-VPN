@@ -71,7 +71,6 @@ fun AutoTunnelScreen(viewModel: AutoTunnelViewModel = koinViewModel()) {
             title = stringResource(R.string.appearance),
             onClick = { navController.push(Route.Appearance) },
         )
-        WarpRepairRow()
         Column(modifier = Modifier.padding(vertical = 16.dp)) { TunnelSection() }
         Text(
             text = "by WyTHuK",
