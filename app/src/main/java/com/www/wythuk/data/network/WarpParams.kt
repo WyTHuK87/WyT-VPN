@@ -88,7 +88,7 @@ data class DnsOption(val name: String, val address: String, val isHost: Boolean 
             listOf(
                 DnsOption("WebShift", "d.webshiftvpn.ru"),
                 DnsOption("Перевал", "free.pereval.top"),
-                DnsOption("Comss.one", "dns.comss.one"),
+                DnsOption("GeoDema", "dns.geodema.love"),
                 DnsOption("GeoHide", "geohide.ru"),
                 DnsOption("MagicDNS", "dns.magicdns.ru"),
                 DnsOption("Malw.link", "dns.malw.link"),
