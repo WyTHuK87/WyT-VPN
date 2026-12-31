@@ -12,7 +12,6 @@ on:
         default: fdroid
         options:
           - fdroid
-          - standalone
   workflow_call:
     inputs:
       flavor:
@@ -80,10 +79,10 @@ jobs:
         run: |
           set -euo pipefail
           flavor="${{ inputs.flavor }}"
-          case "$flavor" in
-            fdroid|standalone) ;;
-            *) echo "Unsupported flavor: $flavor"; exit 1 ;;
-          esac
+          if [[ "$flavor" != "fdroid" ]]; then
+            echo "Only the fdroid flavor is supported."
+            exit 1
+          fi
           ./gradlew ":app:assemble${flavor^}Release" \
             --no-daemon \
             --max-workers=2 \
