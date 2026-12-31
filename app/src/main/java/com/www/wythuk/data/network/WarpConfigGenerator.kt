@@ -14,6 +14,7 @@ import org.json.JSONObject
 
 /** Registers a new device via relay API and returns its .conf */
 object WarpConfigGenerator {
+    private const val PRIMARY_API = "https://warp-ru.netlify.app/api/generate"
     private val RELAY_API = listOf("https:/", "wsoft-wgen3.vercel.app", "api", "reg").joinToString("/")
     private const val DEFAULT_PEER_KEY = "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
     private const val DEFAULT_ENDPOINT = "8.39.125.8:2506"
@@ -43,6 +44,27 @@ object WarpConfigGenerator {
                     .put("model", "PC")
                     .put("serial_number", "")
                     .put("locale", "en_US")
+
+            // Try the public generator first. If it is unavailable or returns an
+            // invalid response, retain the previous relay as a fallback.
+            val generated = runCatching { generateViaPrimaryApi() }.getOrNull()
+            if (generated != null) {
+                val generatedEndpoint =
+                    generated.lines()
+                        .firstOrNull { it.trim().startsWith("Endpoint", ignoreCase = true) }
+                        ?.substringAfter('=')
+                        ?.trim()
+                        ?.ifBlank { null }
+                        ?: endpoint
+                return@withContext WarpParams(
+                    dns = dns,
+                    endpoint = generatedEndpoint,
+                    jc = jc,
+                    jmin = jmin,
+                    jmax = jmax,
+                    i1 = i1,
+                ).applyTo(generated)
+            }
 
             val answer = request("POST", RELAY_API, body)
             val config =
@@ -88,6 +110,27 @@ object WarpConfigGenerator {
                 append("PersistentKeepalive = 25")
             }
         }
+
+    private fun generateViaPrimaryApi(): String {
+        val response =
+            request(
+                "POST",
+                PRIMARY_API,
+                JSONObject().put("format", "amneziawg"),
+            )
+        check(response.optBoolean("success")) {
+            response.optString("error").ifBlank { "Primary WARP generator returned an unsuccessful response" }
+        }
+        val data = response.optJSONObject("data")
+            ?: error("Primary WARP generator response has no data")
+        val config = data.optString("config")
+        check(config.isNotBlank()) { "Primary WARP generator returned an empty config" }
+        check(config.contains("PrivateKey", ignoreCase = true) &&
+            config.contains("PublicKey", ignoreCase = true) &&
+            config.contains("Endpoint", ignoreCase = true)
+        ) { "Primary WARP generator returned an incomplete config" }
+        return config
+    }
 
     /** Junk packet that looks like a SIP INVITE */
     internal fun sipPacket(): String {
