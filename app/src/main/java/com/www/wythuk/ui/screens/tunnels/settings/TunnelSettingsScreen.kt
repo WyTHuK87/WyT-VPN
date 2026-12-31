@@ -13,7 +13,6 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.DataUsage
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Dns
-import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -134,11 +133,6 @@ fun TunnelSettingsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             val inactiveReason = sharedUiState.vpnOnlyInactiveReason?.let { stringResource(it) }
-            SurfaceRow(
-                leading = { Icon(Icons.Outlined.Public, contentDescription = null) },
-                title = stringResource(R.string.ipv6_settings),
-                onClick = { navController.push(Route.IPv6(id)) },
-            )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.DataUsage, contentDescription = null) },
