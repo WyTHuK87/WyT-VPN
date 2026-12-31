@@ -40,8 +40,6 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data class IPv6(val id: Int) : Route()
 
-    @Keep @Serializable data class Failover(val id: Int) : Route()
-
     @Keep
     @Serializable
     data class ConfigEdit(val id: Int?) : Route(), SecureRoute {
@@ -106,7 +104,6 @@ enum class Tab(
                 is Route.Lock,
                 is Route.Config,
                 is Route.IPv6,
-                is Route.Failover -> TUNNELS
                 is Route.AutoTunnel,
                 is Route.SplitTunnelGlobal,
                 Route.ProxySettings,
