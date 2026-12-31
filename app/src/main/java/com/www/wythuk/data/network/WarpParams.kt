@@ -48,8 +48,9 @@ data class WarpParams(
             name.startsWith("WARP", ignoreCase = true) || WARP_PEER_KEY in quickConfig
 
         /** Random combinations used to find one that gets a handshake */
-        fun variants(count: Int, dns: String): List<WarpParams> =
-            (0 until count).map { attempt ->
+        fun variants(count: Int, dns: String): List<WarpParams> {
+            val i1Profiles = WarpI1Profile.entries.shuffled()
+            return (0 until count).map { attempt ->
                 val jmin = (40..70).random()
                 WarpParams(
                     dns = dns,
@@ -57,10 +58,11 @@ data class WarpParams(
                     jc = (7..20).random(),
                     jmin = jmin,
                     jmax = jmin + listOf(30, 100, 500, 900).random(),
-                    // every third attempt goes without the SIP packet
-                    i1 = if (attempt % 3 == 2) "" else WarpConfigGenerator.sipPacket(),
+                    // Cycle through distinct protocol families before repeating any profile.
+                    i1 = WarpI1Signature.generate(i1Profiles[attempt % i1Profiles.size]),
                 )
             }
+        }
     }
 }
 
