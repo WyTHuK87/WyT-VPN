@@ -547,13 +547,6 @@ fun currentRouteAsNavbarState(
                         showBottomItems = true,
                     )
                 }
-                is Route.Failover -> {
-                    NavbarState(
-                        topLeading = { TvBackButton { navController.pop() } },
-                        topTitle = resources.getString(R.string.tunnel_fallback),
-                        showBottomItems = true,
-                    )
-                }
                 null -> {
                     NavbarState()
                 }
