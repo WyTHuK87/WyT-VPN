@@ -93,10 +93,6 @@ import com.zaneschepke.networkmonitor.NetworkMonitor
 import com.www.wythuk.core.lock.AppLockManager
 import com.www.wythuk.core.lock.DeviceLock
 import com.www.wythuk.core.orchestration.FileExportCoordinator
-import com.www.wythuk.data.backup.BackupWriteResult
-import com.www.wythuk.data.backup.DatabaseBackup
-import com.www.wythuk.data.backup.RestoreResult
-import com.www.wythuk.di.Scope
 import com.www.wythuk.domain.enums.AppLockMethod
 import com.www.wythuk.domain.enums.TunnelMode
 import com.www.wythuk.domain.model.TunnelConfig
@@ -152,10 +148,7 @@ import com.www.wythuk.viewmodel.ConfigEditViewModel
 import com.www.wythuk.viewmodel.SharedAppViewModel
 import com.www.wythuk.viewmodel.SplitTunnelViewModel
 import com.www.wythuk.viewmodel.TunnelViewModel
-import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -167,7 +160,6 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
-import org.koin.core.qualifier.named
 import org.orbitmvi.orbit.compose.collectAsState
 
 private val log = Logger.withTag("MainActivity")
@@ -184,52 +176,9 @@ class MainActivity : AppCompatActivity() {
     private val networkMonitor: NetworkMonitor by inject()
     private val fileExportCoordinator: FileExportCoordinator by inject()
     private val notificationService: NotificationService by inject()
-    private val databaseBackup: DatabaseBackup by inject()
     private val appLockManager: AppLockManager by inject()
 
     val viewModel by viewModel<SharedAppViewModel>()
-    private val applicationScope: CoroutineScope by inject(named(Scope.APPLICATION))
-
-    private val createBackupLauncher =
-        registerForActivityResult(
-            ActivityResultContracts.CreateDocument(FileUtils.ZIP_FILE_MIME_TYPE),
-        ) { uri ->
-            val pending = takePendingBackup()
-            if (uri == null) return@registerForActivityResult
-            // Lost when the process died while the picker was open. Writing without it could
-            // save an unencrypted backup the user asked to encrypt.
-            if (pending == null) {
-                lifecycleScope.launch { showBackupResult(BackupWriteResult.Failed) }
-                return@registerForActivityResult
-            }
-            runBackup(uri, pending.password)
-        }
-
-    private val openBackupLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            val pending = takePendingBackup()
-            if (uri == null) return@registerForActivityResult
-            if (pending == null) {
-                lifecycleScope.launch { showRestoreResult(RestoreResult.Failed) }
-                return@registerForActivityResult
-            }
-            restoreFromUri(uri, pending.password)
-        }
-
-    private fun runBackup(uri: Uri?, password: String?) {
-        lifecycleScope.launch {
-            showProgress(R.string.backup_in_progress)
-            // In the application scope, so leaving the screen can't cut the backup short
-            val result = applicationScope.async { databaseBackup.backupTo(uri, password) }.await()
-            showBackupResult(result)
-        }
-    }
-
-    private suspend fun showProgress(message: Int) {
-        viewModel.postSideEffect(
-            GlobalSideEffect.Snackbar(StringValue.StringResource(message), ToastType.Info),
-        )
-    }
 
     private val snackbarChannel = Channel<GlobalSideEffect.Snackbar>(Channel.UNLIMITED)
     private val pendingConfigImport = MutableStateFlow<Uri?>(null)
@@ -862,88 +811,6 @@ class MainActivity : AppCompatActivity() {
         networkMonitor.checkPermissionsAndUpdateState()
     }
 
-    fun beginBackup(password: String?) {
-        if (isRunningOnTv()) {
-            runBackup(uri = null, password)
-        } else {
-            pendingBackup = PendingBackup(password)
-            createBackupLauncher.launch(databaseBackup.newBackupFileName())
-        }
-    }
-
-    fun beginRestore(password: String?) {
-        pendingBackup = PendingBackup(password)
-        openBackupLauncher.launch(
-            arrayOf(
-                FileUtils.ZIP_FILE_MIME_TYPE,
-                FileUtils.OCTET_STREAM_MIME_TYPE,
-                "application/vnd.sqlite3",
-                FileUtils.ALL_FILE_TYPES,
-            ),
-        )
-    }
-
-    fun restoreFromUri(uri: Uri, password: String?) {
-        lifecycleScope.launch {
-            showProgress(R.string.restore_in_progress)
-            val result = applicationScope.async { databaseBackup.restore(uri, password) }.await()
-            finishRestore(result)
-        }
-    }
-
-    private suspend fun finishRestore(result: RestoreResult) {
-        if (result == RestoreResult.Success) {
-            restartProcess()
-        } else {
-            showRestoreResult(result)
-        }
-    }
-
-    private suspend fun showBackupResult(result: BackupWriteResult) {
-        (val first, val second) =
-            when (result) {
-                BackupWriteResult.Success ->
-                    StringValue.StringResource(R.string.backup_success) to ToastType.Success
-
-                is BackupWriteResult.SavedToDownloads ->
-                    StringValue.StringResource(R.string.backup_saved_downloads, result.fileName) to
-                        ToastType.Success
-
-                BackupWriteResult.Failed ->
-                    StringValue.StringResource(R.string.backup_failed) to ToastType.Error
-            }
-        viewModel.postSideEffect(GlobalSideEffect.Snackbar(first, second))
-    }
-
-    private suspend fun showRestoreResult(result: RestoreResult) {
-        val message =
-            when (result) {
-                RestoreResult.WrongPassword -> R.string.restore_failed_wrong_password
-                RestoreResult.InvalidFile -> R.string.restore_failed_invalid_file
-                RestoreResult.NewerVersion -> R.string.restore_failed_newer_version
-                RestoreResult.WrongPlatform -> R.string.restore_failed_wrong_platform
-                RestoreResult.PasswordRequired -> R.string.restore_failed_password_required
-                RestoreResult.Failed,
-                RestoreResult.Success -> R.string.restore_failed
-            }
-        viewModel.postSideEffect(
-            GlobalSideEffect.Snackbar(
-                StringValue.StringResource(message),
-                ToastType.Error,
-            ),
-        )
-    }
-
-    private fun restartProcess() {
-        val intent =
-            Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-            }
-        startActivity(intent)
-        finishAffinity()
-        exitProcess(0)
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -980,9 +847,3 @@ private fun Modifier.lockedContent(locked: Boolean): Modifier =
         .focusProperties { onEnter = { if (locked) cancelFocusChange() } }
         .focusGroup()
 
-/** The backup password while the file picker is open. Outlives the activity, not the process. */
-private class PendingBackup(val password: String?)
-
-private var pendingBackup: PendingBackup? = null
-
-private fun takePendingBackup(): PendingBackup? = pendingBackup.also { pendingBackup = null }
