@@ -20,7 +20,6 @@ import com.www.wythuk.core.shortcut.ShortcutManager
 import com.www.wythuk.core.tunnel.AppProvider
 import com.www.wythuk.core.tunnel.TunnelOriginHolder
 import com.www.wythuk.core.tunnel.TunnelProvider
-import com.www.wythuk.data.backup.DatabaseBackup
 import com.www.wythuk.di.Dispatcher
 import com.www.wythuk.di.Scope
 import com.www.wythuk.di.appModule
@@ -89,7 +88,6 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
     @OptIn(KoinViewModelScopeApi::class)
     override fun onCreate() {
         super.onCreate()
-        DatabaseBackup.applyPendingRestore(this)
         BackendLog.setMinLevel(if (BuildConfig.DEBUG) LogLevel.Debug else LogLevel.Info)
         startKoin {
             androidContext(this@WireGuardAutoTunnel)
