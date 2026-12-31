@@ -1,0 +1,19 @@
+name: Unpack ZIP
+on: workflow_dispatch
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and push
+        run: |
+          unzip -o wgame-main.zip
+          rm wgame-main.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add .
+          git commit -m "Unpack archive"
+          git push
