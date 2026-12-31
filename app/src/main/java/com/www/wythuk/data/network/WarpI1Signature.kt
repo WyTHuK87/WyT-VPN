@@ -121,7 +121,7 @@ object WarpI1Signature {
         return message.toByteArray(Charsets.US_ASCII)
     }
 
-    private fun randomBytes(size: Int): ByteArray = ByteArray(size).also(random::nextBytes)
+    private fun randomBytes(size: Int): ByteArray = ByteArray(size).also { random.nextBytes(it) }
 
     private fun u16(value: Int): ByteArray =
         byteArrayOf((value ushr 8).toByte(), value.toByte())
