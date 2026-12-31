@@ -54,7 +54,7 @@ data class WarpParams(
                 WarpParams(
                     dns = dns,
                     endpoint = HOSTS.random() + (1..10).random() + ":" + PORTS.random(),
-                    jc = (3..10).random(),
+                    jc = (7..20).random(),
                     jmin = jmin,
                     jmax = jmin + listOf(30, 100, 500, 900).random(),
                     // every third attempt goes without the SIP packet
