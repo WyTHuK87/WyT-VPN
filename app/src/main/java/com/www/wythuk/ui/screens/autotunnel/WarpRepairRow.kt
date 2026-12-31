@@ -23,13 +23,13 @@ import com.www.wythuk.viewmodel.WarpRepairViewModel
 import org.koin.compose.viewmodel.koinActivityViewModel
 
 @Composable
-fun WarpRepairRow(viewModel: WarpRepairViewModel = koinActivityViewModel()) {
+fun WarpRepairRow(tunnelId: Int, viewModel: WarpRepairViewModel = koinActivityViewModel()) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val vpnPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == Activity.RESULT_OK) viewModel.repair()
+            if (it.resultCode == Activity.RESULT_OK) viewModel.repair(tunnelId)
         }
 
     SurfaceRow(
@@ -38,7 +38,7 @@ fun WarpRepairRow(viewModel: WarpRepairViewModel = koinActivityViewModel()) {
         description = { DescriptionText(stringResource(R.string.warp_repair_desc)) },
         onClick = {
             val request = VpnService.prepare(context)
-            if (request == null) viewModel.repair() else vpnPermission.launch(request)
+            if (request == null) viewModel.repair(tunnelId) else vpnPermission.launch(request)
         },
     )
 
